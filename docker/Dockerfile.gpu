@@ -1,0 +1,15 @@
+# Training image for recent GPUs: TensorFlow 2.13 in TF1 mode.
+#   docker build -f docker/Dockerfile.gpu -t rtmotseg:gpu .
+# TensorFlow 1.3/1.4 (README, requirements_gpu.txt) does not support CUDA 11 cards.
+FROM tensorflow/tensorflow:2.13.0-gpu
+RUN pip install --no-cache-dir scikit-learn==0.23.2 scipy==1.10.1 h5py torchfile==0.1.0 \
+    tqdm==4.66.4 Pillow==9.5.0 matplotlib==3.7.5 PyYAML==5.4.1 || \
+    pip install --no-cache-dir scikit-learn==0.23.2 scipy==1.10.1 torchfile==0.1.0 \
+    tqdm==4.66.4 Pillow==9.5.0 matplotlib==3.7.5 PyYAML==6.0.1
+COPY . /opt/upstream
+COPY docker/experiment /opt/experiment
+RUN python3 /opt/experiment/patch_upstream.py /opt/upstream /opt/rtmotseg /opt/rtmotseg_asis
+RUN useradd -m -u 1000 runner && chown -R runner /opt/rtmotseg /opt/rtmotseg_asis
+USER runner
+WORKDIR /opt/rtmotseg
+CMD ["python3", "/opt/experiment/run_one.py", "--help"]

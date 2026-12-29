@@ -1,0 +1,10 @@
+# Data step of the experiment: optical flow (RAFT), stereo depth, ego-motion,
+# and conversion of public ImageNet weights to the pickle format of this code.
+#   docker build -f docker/Dockerfile.flow -t rtmotseg:flow .
+FROM pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+RUN pip install --no-cache-dir opencv-contrib-python-headless==4.10.0.84 pytorchcv==0.0.67 "numpy<2"
+COPY docker/experiment /opt/experiment
+RUN useradd -m -u 1000 runner
+USER runner
+WORKDIR /work
+CMD ["python", "/opt/experiment/make_flow.py", "--help"]
